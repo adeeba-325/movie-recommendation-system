@@ -55,17 +55,35 @@ function App() {
 
   useEffect(() => {
     async function loadMovies() {
-      try {
-        const [popularData, trendingData] = await Promise.all([
-          getHomeMovies("popular", 24),
-          getHomeMovies("trending", 24),
-        ]);
+      const [popularResult, trendingResult] = await Promise.allSettled([
+        getHomeMovies("popular", 24),
+        getHomeMovies("trending", 24),
+      ]);
 
-        setPopular(popularData);
-        setTrending(trendingData);
-      } catch (err) {
+      if (popularResult.status === "fulfilled") {
+        setPopular(popularResult.value);
+      } else {
+        console.error(popularResult.reason);
+      }
+
+      if (trendingResult.status === "fulfilled") {
+        setTrending(trendingResult.value);
+      } else {
+        console.error(trendingResult.reason);
+      }
+
+      if (
+        popularResult.status === "rejected" &&
+        trendingResult.status === "rejected"
+      ) {
         setError("Unable to load movies. Please check your backend.");
-        console.error(err);
+      } else if (
+        popularResult.status === "rejected" ||
+        trendingResult.status === "rejected"
+      ) {
+        setError("Some movie lists couldn't be loaded. Please try again.");
+      } else {
+        setError("");
       }
     }
 

@@ -10,6 +10,7 @@ import httpx
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from pydantic import BaseModel
 from dotenv import load_dotenv
@@ -337,6 +338,11 @@ def load_pickles():
         raise RuntimeError("df.pkl must contain a DataFrame with a 'title' column")
 
 #now routes 
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    return RedirectResponse(url="/docs")
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
